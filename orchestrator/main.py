@@ -531,7 +531,7 @@ async def health():
 
 class AnalyzeRequest(BaseModel):
     query: str
-    engines: list[str] = ["query", "media"]
+    engines: list[str] = ["query", "media"]   # insight excluded — requires private DB
     max_reflections: int = 3
 
 class PredictRequest(BaseModel):
@@ -543,20 +543,46 @@ class PredictRequest(BaseModel):
 class PipelineRequest(BaseModel):
     query: str
     prediction_goal: str = ""
-    engines: list[str] = ["query", "media"]
+    engines: list[str] = ["query", "media"]   # insight excluded — requires private DB
     max_rounds: int = 20
 
 
 # ─── BettaFish helpers ───────────────────────────────────────────────────────
 
 async def _bf_start_system(client: httpx.AsyncClient) -> bool:
+    """
+    Start only the agents we need: query + media + forum.
+    Deliberately skips InsightEngine — it requires a private PostgreSQL DB
+    (placeholder hostname 'your_db_host') which we don't use.
+    Using /api/start/<name> per-agent endpoints instead of /api/system/start.
+    """
     try:
-        r = await client.get(f"{settings.bettafish_url}/api/system/status", timeout=10)
-        if r.json().get("started"):
-            return True
-        r2 = await client.post(f"{settings.bettafish_url}/api/system/start", timeout=60)
-        return r2.json().get("success", False)
-    except Exception:
+        # Check if already running — look at per-agent status
+        r = await client.get(f"{settings.bettafish_url}/api/status", timeout=10)
+        if r.status_code == 200:
+            status = r.json()
+            # If query agent is already running, we're good
+            processes = status.get("processes", {})
+            if processes.get("query", {}).get("status") == "running":
+                return True
+
+        # Start Forum Engine first (coordinates agent debate)
+        await client.post(f"{settings.bettafish_url}/api/forum/start", timeout=15)
+
+        # Start Query agent (web search — primary)
+        r_q = await client.post(f"{settings.bettafish_url}/api/start/query", timeout=60)
+
+        # Start Media agent (video/image — secondary, non-fatal if fails)
+        try:
+            await client.post(f"{settings.bettafish_url}/api/start/media", timeout=60)
+        except Exception:
+            pass  # Media agent failure is non-fatal
+
+        # Consider success if query agent started
+        return r_q.status_code == 200
+
+    except Exception as e:
+        print(f"BettaFish start error: {e}")
         return False
 
 async def _bf_run_search(client: httpx.AsyncClient, query: str) -> dict:
