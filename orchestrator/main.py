@@ -565,19 +565,19 @@ async def _bf_start_system(client: httpx.AsyncClient) -> bool:
             if processes.get("query", {}).get("status") == "running":
                 return True  # already up, skip all start calls
 
-        # Start Forum Engine first (coordinates agent debate)
-        await client.post(f"{settings.bettafish_url}/api/forum/start", timeout=15)
+        # BettaFish start endpoints are GET (no methods= override in Flask route)
+        # Start Forum Engine first
+        await client.get(f"{settings.bettafish_url}/api/forum/start", timeout=15)
 
-        # Start Query agent (web search — primary)
-        r_q = await client.post(f"{settings.bettafish_url}/api/start/query", timeout=60)
+        # Start Query agent (web search — primary; waits ~15s for Streamlit to be healthy)
+        r_q = await client.get(f"{settings.bettafish_url}/api/start/query", timeout=90)
 
-        # Start Media agent (video/image — secondary, non-fatal if fails)
+        # Start Media agent (secondary, non-fatal)
         try:
-            await client.post(f"{settings.bettafish_url}/api/start/media", timeout=60)
+            await client.get(f"{settings.bettafish_url}/api/start/media", timeout=90)
         except Exception:
-            pass  # Media agent failure is non-fatal
+            pass
 
-        # Consider success if query agent started
         return r_q.status_code == 200
 
     except Exception as e:
