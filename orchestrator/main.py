@@ -108,10 +108,10 @@ BETTAFISH_CONFIG = {
     # All agents → LiteLLM
     "INSIGHT_ENGINE_API_KEY":       lambda s: s.litellm_api_key,
     "INSIGHT_ENGINE_BASE_URL":      lambda s: s.litellm_base_url,
-    "INSIGHT_ENGINE_MODEL_NAME":    lambda s: "qwq-32b",
+    "INSIGHT_ENGINE_MODEL_NAME":    lambda s: "qwen3-32b",
     "MEDIA_ENGINE_API_KEY":         lambda s: s.litellm_api_key,
     "MEDIA_ENGINE_BASE_URL":        lambda s: s.litellm_base_url,
-    "MEDIA_ENGINE_MODEL_NAME":      lambda s: "qwen2.5-vl-32b",
+    "MEDIA_ENGINE_MODEL_NAME":      lambda s: "qwen3-32b",  # VL model can't co-exist with QwQ+Qwen3 in 96GB VRAM
     "QUERY_ENGINE_API_KEY":         lambda s: s.litellm_api_key,
     "QUERY_ENGINE_BASE_URL":        lambda s: s.litellm_base_url,
     "QUERY_ENGINE_MODEL_NAME":      lambda s: "qwen3-32b",
