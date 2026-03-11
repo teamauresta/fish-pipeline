@@ -1,0 +1,109 @@
+version: "3.9"
+
+# ============================================================
+#  fish-pipeline — unified docker-compose
+#  Services: bettafish | mirofish-backend | mirofish-frontend
+#            | orchestrator
+#
+#  Start:  docker compose up -d
+#  Stop:   docker compose down
+#  Logs:   docker compose logs -f <service>
+# ============================================================
+
+x-llm-env: &llm-env
+  LITELLM_BASE_URL: ${LITELLM_BASE_URL:-http://host.docker.internal:8019}
+  LITELLM_API_KEY: ${LITELLM_API_KEY}
+
+services:
+
+  # ── BettaFish ─────────────────────────────────────────────
+  bettafish:
+    build:
+      context: ./bettafish
+      dockerfile: Dockerfile
+    container_name: fp-bettafish
+    ports:
+      - "${BETTAFISH_PORT:-8040}:5000"
+    env_file:
+      - .env
+    environment:
+      <<: *llm-env
+      HOST: "0.0.0.0"
+      PORT: "5000"
+    volumes:
+      - ./outputs/bettafish/reports:/app/final_reports
+      - ./outputs/bettafish/logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  # ── MiroFish backend ──────────────────────────────────────
+  mirofish-backend:
+    build:
+      context: ./mirofish
+      dockerfile: Dockerfile
+    container_name: fp-mirofish-backend
+    ports:
+      - "${FLASK_PORT:-8041}:5001"
+    env_file:
+      - .env
+    environment:
+      <<: *llm-env
+      FLASK_HOST: "0.0.0.0"
+      FLASK_PORT: "5001"
+    volumes:
+      - ./outputs/mirofish/data:/app/backend/data
+      - ./outputs/mirofish/reports:/app/backend/reports
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # ── MiroFish frontend ─────────────────────────────────────
+  mirofish-frontend:
+    build:
+      context: ./mirofish/frontend
+      dockerfile: Dockerfile
+    container_name: fp-mirofish-frontend
+    ports:
+      - "${MIROFISH_FRONTEND_PORT:-3040}:3000"
+    environment:
+      VITE_API_BASE_URL: "http://localhost:${FLASK_PORT:-8041}"
+    depends_on:
+      mirofish-backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── Orchestrator ──────────────────────────────────────────
+  orchestrator:
+    build:
+      context: ./orchestrator
+      dockerfile: Dockerfile
+    container_name: fp-orchestrator
+    ports:
+      - "${ORCHESTRATOR_PORT:-8042}:8042"
+    env_file:
+      - .env
+    environment:
+      BETTAFISH_URL: "http://bettafish:5000"
+      MIROFISH_URL: "http://mirofish-backend:5001"
+      ORCHESTRATOR_PORT: "8042"
+    volumes:
+      - ./outputs:/app/outputs
+    depends_on:
+      bettafish:
+        condition: service_healthy
+      mirofish-backend:
+        condition: service_healthy
+    restart: unless-stopped

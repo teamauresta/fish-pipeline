@@ -1,0 +1,6 @@
+[submodule "bettafish"]
+	path = bettafish
+	url = https://github.com/666ghj/BettaFish.git
+[submodule "mirofish"]
+	path = mirofish
+	url = https://github.com/666ghj/MiroFish.git
