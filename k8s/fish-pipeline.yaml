@@ -1,0 +1,315 @@
+# ============================================================
+#  fish-pipeline — K3s manifests
+#  Namespace: fish-pipeline
+#  Apply:  kubectl apply -f k8s/fish-pipeline.yaml
+#  Delete: kubectl delete -f k8s/fish-pipeline.yaml
+#
+#  ⚠️  Create the Secret first:
+#       ./k8s/infisical-sync.sh
+# ============================================================
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fish-pipeline
+
+# ─── Storage ──────────────────────────────────────────────────────────────────
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bettafish-reports
+  namespace: fish-pipeline
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bettafish-logs
+  namespace: fish-pipeline
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mirofish-data
+  namespace: fish-pipeline
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: orchestrator-outputs
+  namespace: fish-pipeline
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+
+# ─── BettaFish ────────────────────────────────────────────────────────────────
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bettafish
+  namespace: fish-pipeline
+  labels:
+    app: bettafish
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bettafish
+  template:
+    metadata:
+      labels:
+        app: bettafish
+    spec:
+      containers:
+        - name: bettafish
+          image: fish-pipeline/bettafish:latest
+          imagePullPolicy: Never        # local K3s image (imported via build-images.sh)
+          ports:
+            - containerPort: 5000       # Flask main
+            - containerPort: 8501       # InsightEngine Streamlit (internal)
+            - containerPort: 8502       # MediaEngine Streamlit (internal)
+            - containerPort: 8503       # QueryEngine Streamlit (internal)
+          envFrom:
+            - secretRef:
+                name: fish-pipeline-secrets
+          env:
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "5000"
+          volumeMounts:
+            - name: reports
+              mountPath: /app/final_reports
+            - name: logs
+              mountPath: /app/logs
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "6Gi"             # Playwright + 3 Streamlit + analysis spikes
+              cpu: "4000m"
+          livenessProbe:
+            httpGet:
+              path: /api/status
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /api/status
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+      volumes:
+        - name: reports
+          persistentVolumeClaim:
+            claimName: bettafish-reports
+        - name: logs
+          persistentVolumeClaim:
+            claimName: bettafish-logs
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bettafish
+  namespace: fish-pipeline
+spec:
+  selector:
+    app: bettafish
+  ports:
+    - name: flask
+      port: 5000
+      targetPort: 5000
+      nodePort: 30844
+  type: NodePort
+
+# ─── MiroFish ─────────────────────────────────────────────────────────────────
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mirofish
+  namespace: fish-pipeline
+  labels:
+    app: mirofish
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mirofish
+  template:
+    metadata:
+      labels:
+        app: mirofish
+    spec:
+      containers:
+        - name: mirofish
+          image: fish-pipeline/mirofish:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000       # Vite frontend
+            - containerPort: 5001       # Flask backend
+          envFrom:
+            - secretRef:
+                name: fish-pipeline-secrets
+          env:
+            - name: FLASK_HOST
+              value: "0.0.0.0"
+            - name: FLASK_PORT
+              value: "5001"
+          volumeMounts:
+            - name: data
+              mountPath: /app/backend/data
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "4Gi"             # simulation prep can be memory-intensive
+              cpu: "4000m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            initialDelaySeconds: 45
+            periodSeconds: 30
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: mirofish-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mirofish
+  namespace: fish-pipeline
+spec:
+  selector:
+    app: mirofish
+  ports:
+    - name: frontend
+      port: 3000
+      targetPort: 3000
+      nodePort: 30845
+    - name: backend
+      port: 5001
+      targetPort: 5001
+      nodePort: 30846
+  type: NodePort
+
+# ─── Orchestrator ─────────────────────────────────────────────────────────────
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  namespace: fish-pipeline
+  labels:
+    app: orchestrator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orchestrator
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+    spec:
+      containers:
+        - name: orchestrator
+          image: fish-pipeline/orchestrator:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8042
+          envFrom:
+            - secretRef:
+                name: fish-pipeline-secrets
+          env:
+            - name: BETTAFISH_URL
+              value: "http://bettafish.fish-pipeline.svc.cluster.local:5000"
+            - name: MIROFISH_URL
+              value: "http://mirofish.fish-pipeline.svc.cluster.local:5001"
+            - name: ORCHESTRATOR_PORT
+              value: "8042"
+            - name: OUTPUTS_DIR
+              value: "/app/outputs"
+          volumeMounts:
+            - name: outputs
+              mountPath: /app/outputs
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8042
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8042
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: outputs
+          persistentVolumeClaim:
+            claimName: orchestrator-outputs
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+  namespace: fish-pipeline
+spec:
+  selector:
+    app: orchestrator
+  ports:
+    - name: api
+      port: 8042
+      targetPort: 8042
+      nodePort: 30843
+  type: NodePort
