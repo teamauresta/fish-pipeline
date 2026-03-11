@@ -274,6 +274,9 @@ spec:
           volumeMounts:
             - name: outputs
               mountPath: /app/outputs
+            - name: bettafish-reports   # shared with BettaFish — same PVC, single-node K3s
+              mountPath: /app/outputs/bettafish/reports
+              readOnly: true
           resources:
             requests:
               memory: "128Mi"
@@ -297,6 +300,9 @@ spec:
         - name: outputs
           persistentVolumeClaim:
             claimName: orchestrator-outputs
+        - name: bettafish-reports
+          persistentVolumeClaim:
+            claimName: bettafish-reports   # BettaFish writes here; orchestrator reads
 
 ---
 apiVersion: v1
