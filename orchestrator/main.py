@@ -560,11 +560,10 @@ async def _bf_start_system(client: httpx.AsyncClient) -> bool:
         # Check if already running — look at per-agent status
         r = await client.get(f"{settings.bettafish_url}/api/status", timeout=10)
         if r.status_code == 200:
-            status = r.json()
-            # If query agent is already running, we're good
-            processes = status.get("processes", {})
+            # Response IS the processes dict: {"query": {status, port}, "media": {...}, ...}
+            processes = r.json()
             if processes.get("query", {}).get("status") == "running":
-                return True
+                return True  # already up, skip all start calls
 
         # Start Forum Engine first (coordinates agent debate)
         await client.post(f"{settings.bettafish_url}/api/forum/start", timeout=15)
