@@ -584,46 +584,114 @@ async def _bf_start_system(client: httpx.AsyncClient) -> bool:
         print(f"BettaFish start error: {e}")
         return False
 
-async def _bf_run_search(client: httpx.AsyncClient, query: str) -> dict:
-    r = await client.post(f"{settings.bettafish_url}/api/search",
-                          json={"query": query}, timeout=300)
-    return r.json()
+async def _bf_headless_search(client: httpx.AsyncClient, query: str) -> str:
+    """
+    POST /api/headless-search — calls QueryEngine directly, writes stubs
+    for unavailable engines, then triggers /api/report/generate.
+    Returns the headless job_id.
+    """
+    r = await client.post(
+        f"{settings.bettafish_url}/api/headless-search",
+        json={"query": query},
+        timeout=30,
+    )
+    data = r.json()
+    if not data.get("success"):
+        raise RuntimeError(f"headless-search failed: {data}")
+    return data["job_id"]
 
-async def _bf_latest_report() -> Optional[Path]:
-    reports_dir = OUTPUTS / "bettafish" / "reports"
-    reports = sorted(reports_dir.glob("*.html"), key=lambda p: p.stat().st_mtime, reverse=True)
-    return reports[0] if reports else None
+async def _bf_poll_headless(client: httpx.AsyncClient, job_id: str, timeout: int = 900) -> Optional[str]:
+    """
+    Poll /api/headless-search/<job_id> until report_task_id is available.
+    Returns the BettaFish report task_id, or None on timeout/error.
+    Phases: queued → searching → writing_stubs → triggering_report → report_generating
+    """
+    start = time.time()
+    while time.time() - start < timeout:
+        await asyncio.sleep(15)
+        r = await client.get(f"{settings.bettafish_url}/api/headless-search/{job_id}", timeout=10)
+        job = r.json()
+        phase = job.get("phase", "")
+        if phase == "error" or phase == "report_trigger_error":
+            raise RuntimeError(f"headless search error: {job.get('error')}")
+        if job.get("report_task_id"):
+            return job["report_task_id"]
+    return None
+
+async def _bf_poll_report(client: httpx.AsyncClient, task_id: str, timeout: int = 600) -> Optional[str]:
+    """
+    Poll /api/report/progress/<task_id> until completed.
+    Returns the HTML content when done, or None on timeout.
+    """
+    start = time.time()
+    while time.time() - start < timeout:
+        await asyncio.sleep(15)
+        r = await client.get(
+            f"{settings.bettafish_url}/api/report/progress/{task_id}",
+            timeout=10,
+        )
+        data = r.json()
+        status = data.get("task", {}).get("status") or data.get("status", "")
+        if status == "completed":
+            # Fetch the actual HTML
+            r2 = await client.get(
+                f"{settings.bettafish_url}/api/report/result/{task_id}/json",
+                timeout=30,
+            )
+            result = r2.json()
+            return result.get("html_content") or result.get("task", {}).get("html_content")
+        if status == "error":
+            raise RuntimeError(f"report generation error: {data}")
+    return None
 
 async def _run_analysis(job_id: str, query: str, engines: list[str]):
     _upsert_job(job_id, status=JobStatus.RUNNING, step="starting_bettafish")
-    async with httpx.AsyncClient(timeout=30) as client:
+    async with httpx.AsyncClient(timeout=60) as client:
+        # ── confirm BettaFish is up ──────────────────────────────────────────
         ok = await _bf_start_system(client)
         if not ok:
             _upsert_job(job_id, status=JobStatus.FAILED, error="BettaFish system failed to start")
             return
+
+        # ── kick off headless search (QueryEngine direct call) ───────────────
         _upsert_job(job_id, step="searching")
         try:
-            await _bf_run_search(client, query)
+            h_job_id = await _bf_headless_search(client, query)
+        except Exception as e:
+            _upsert_job(job_id, status=JobStatus.FAILED, error=f"headless search start failed: {e}")
+            return
+
+        # ── wait for search + stub write + report trigger ────────────────────
+        try:
+            report_task_id = await _bf_poll_headless(client, h_job_id, timeout=900)
         except Exception as e:
             _upsert_job(job_id, status=JobStatus.FAILED, error=str(e))
             return
 
-    _upsert_job(job_id, step="waiting_for_report")
-    start = time.time()
-    report_path = None
-    while time.time() - start < 600:
-        await asyncio.sleep(10)
-        report_path = await _bf_latest_report()
-        if report_path:
-            break
+        if not report_task_id:
+            _upsert_job(job_id, status=JobStatus.FAILED, error="Search timed out — no report task created")
+            return
 
-    if not report_path:
+        # ── wait for ReportEngine to finish ──────────────────────────────────
+        _upsert_job(job_id, step="waiting_for_report")
+        try:
+            html_content = await _bf_poll_report(client, report_task_id, timeout=600)
+        except Exception as e:
+            _upsert_job(job_id, status=JobStatus.FAILED, error=str(e))
+            return
+
+    if not html_content:
         _upsert_job(job_id, status=JobStatus.FAILED, error="Report not generated within timeout")
         return
 
+    # Save report to shared volume so MiroFish pipeline can access it
+    report_path = OUTPUTS / "bettafish" / "reports" / f"report_{job_id[:8]}.html"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(html_content, encoding="utf-8")
+
     _upsert_job(job_id, status=JobStatus.DONE, step="done",
                 report_path=str(report_path),
-                report_text=report_path.read_text(encoding="utf-8"))
+                report_text=html_content)
 
 
 # ─── MiroFish helpers ────────────────────────────────────────────────────────
