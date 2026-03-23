@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/mnt/data/conda/envs/ai/lib/python3.11/pathlib.py", line 1116, in mkdir
+    os.mkdir(self, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/app/outputs'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/aibuilder/.openclaw/workspace/projects/fish-pipeline/orchestrator/main.py", line 63, in <module>
+    OUTPUTS.mkdir(parents=True, exist_ok=True)
+  File "/mnt/data/conda/envs/ai/lib/python3.11/pathlib.py", line 1120, in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+  File "/mnt/data/conda/envs/ai/lib/python3.11/pathlib.py", line 1116, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/app'

@@ -1,0 +1,225 @@
+2026-03-17 01:36:25.604 | INFO     | __main__:_patch_eventlet_disconnect_logging:68 - 已对 eventlet 连接中断进行安全防护
+2026-03-17 01:36:25.605 | INFO     | __main__:<module>:75 - ReportEngine接口已注册
+2026-03-17 01:36:25.606 | INFO     | __main__:init_forum_log:352 - ForumEngine: forum.log 已初始化
+2026-03-17 01:36:25.607 | INFO     | __main__:<module>:1339 - 等待配置确认，系统将在前端指令后启动组件...
+2026-03-17 01:36:25.608 | INFO     | __main__:<module>:1340 - Flask服务器已启动，访问地址: http://0.0.0.0:8040
+2026-03-17 01:39:55.487 | INFO     | ForumEngine.monitor:monitor_logs:586 - ForumEngine: 论坛创建中...
+2026-03-17 01:39:55.487 | INFO     | ForumEngine.monitor:start_monitoring:716 - ForumEngine: 论坛已启动
+2026-03-17 01:39:55.490 | DEBUG    | __main__:_log_healthcheck_failure:762 - 正在启动query，请等待
+2026-03-17 01:39:56.494 | DEBUG    | __main__:_log_healthcheck_failure:762 - 正在启动media，请等待
+2026-03-17 01:42:44.731 | INFO     | MindSpider.main:__init__:44 - MindSpider AI爬虫项目
+2026-03-17 01:42:44.731 | INFO     | MindSpider.main:__init__:45 - 项目路径: /home/aibuilder/.openclaw/workspace/projects/fish-pipeline/bettafish/MindSpider
+2026-03-17 01:42:44.731 | INFO     | MindSpider.main:initialize_database:141 - 初始化数据库...
+2026-03-17 01:42:44.966 | ERROR    | MindSpider.main:initialize_database:161 - 数据库初始化失败: Traceback (most recent call last):
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/aiomysql/connection.py", line 527, in _connect
+    self._reader, self._writer = await \
+                                 ^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/asyncio/tasks.py", line 452, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/aiomysql/connection.py", line 88, in _open_connection
+    transport, _ = await loop.create_connection(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/asyncio/base_events.py", line 1046, in create_connection
+    infos = await self._ensure_resolved(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/asyncio/base_events.py", line 1420, in _ensure_resolved
+    return await loop.getaddrinfo(host, port, family=family, type=type,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/asyncio/base_events.py", line 868, in getaddrinfo
+    return await self.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/socket.py", line 974, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno -3] Temporary failure in name resolution
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/dialects/mysql/aiomysql.py", line 268, in connect
+    await_only(creator_fn(*arg, **kw)),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/aiomysql/connection.py", line 75, in _connect
+    await conn._connect()
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/aiomysql/connection.py", line 563, in _connect
+    raise OperationalError(
+pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'your_host'")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/aibuilder/.openclaw/workspace/projects/fish-pipeline/bettafish/MindSpider/schema/init_database.py", line 118, in <module>
+    asyncio.run(main())
+  File "/mnt/data/conda/envs/ai/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/aibuilder/.openclaw/workspace/projects/fish-pipeline/bettafish/MindSpider/schema/init_database.py", line 106, in main
+    async with engine.begin() as conn:
+  File "/mnt/data/conda/envs/ai/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/engine.py", line 1063, in begin
+    async with conn:
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/base.py", line 121, in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/engine.py", line 273, in start
+    await greenlet_spawn(self.sync_engine.connect)
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 201, in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 3278, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 148, in __init__
+    Connection._handle_dbapi_exception_noconnection(
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 2442, in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 3302, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 449, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 1263, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/impl.py", line 179, in _do_get
+    with util.safe_reraise():
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/impl.py", line 177, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 390, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+    self.__connect()
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+    with util.safe_reraise():
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/create.py", line 643, in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 621, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/dialects/mysql/aiomysql.py", line 268, in connect
+    await_only(creator_fn(*arg, **kw)),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/aiomysql/connection.py", line 75, in _connect
+    await conn._connect()
+  File "/mnt/data/conda/envs/ai/lib/python3.11/site-packages/aiomysql/connection.py", line 563, in _connect
+    raise OperationalError(
+sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'your_host'")
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+
+2026-03-17 01:42:44.966 | ERROR    | __main__:initialize_system_components:277 - 数据库初始化失败
+2026-03-17 01:42:44.966 | INFO     | __main__:stop_forum_engine:381 - ForumEngine: 停止论坛...
+2026-03-17 01:42:45.516 | INFO     | ForumEngine.monitor:monitor_logs:702 - ForumEngine: 停止论坛日志文件
+2026-03-17 01:42:45.516 | INFO     | ForumEngine.monitor:stop_monitoring:740 - ForumEngine: 论坛已停止
+2026-03-17 01:42:45.516 | INFO     | __main__:stop_forum_engine:383 - ForumEngine: 论坛已停止
+2026-03-17 01:42:45.518 | DEBUG    | __main__:_log_healthcheck_failure:762 - 正在启动insight，请等待
+2026-03-17 01:42:46.520 | INFO     | __main__:start_forum_engine:369 - ForumEngine: 启动论坛...
+2026-03-17 01:42:46.520 | INFO     | ForumEngine.monitor:monitor_logs:586 - ForumEngine: 论坛创建中...
+2026-03-17 01:42:46.520 | INFO     | ForumEngine.monitor:start_monitoring:716 - ForumEngine: 论坛已启动
+2026-03-17 01:42:46.525 | DEBUG    | ReportEngine.agent:_setup_logging:306 - 已添加日志handler (ID: 1): logs/report.log
+2026-03-17 01:42:46.535 | WARNING  | ReportEngine.utils.chart_repair_api:create_llm_repair_functions:518 - 未配置任何Engine API，图表API修复功能将不可用
+2026-03-17 01:42:46.536 | WARNING  | ReportEngine.renderers.html_renderer:__init__:124 - HTMLRenderer: 未配置任何LLM API，图表API修复功能不可用
+2026-03-17 01:42:46.536 | INFO     | ReportEngine.agent:initialize_baseline:116 - 文件数量基准已初始化: {'insight': 3, 'media': 3, 'query': 3}
+2026-03-17 01:42:46.536 | INFO     | ReportEngine.agent:__init__:232 - Report Agent已初始化
+2026-03-17 01:42:46.536 | INFO     | ReportEngine.agent:__init__:233 - 使用LLM: {'provider': 'qwen3.5-35b', 'model': 'qwen3.5-35b', 'api_base': 'http://localhost:8019'}
+2026-03-17 01:42:46.536 | INFO     | ReportEngine.flask_interface:initialize_report_engine:258 - Report Engine初始化成功
+2026-03-17 01:42:46.542 | SUCCESS  | ReportEngine.utils.dependency_check:log_dependency_status:332 - ✓ Pango 依赖检测通过，PDF 导出功能可用
+2026-03-17 01:42:46.542 | INFO     | __main__:_log_shutdown_step:514 - [Shutdown] 开始串行清理子进程
+2026-03-17 01:42:46.542 | INFO     | __main__:_log_shutdown_step:514 - [Shutdown] 正在停止 insight (pid=2534146)
+2026-03-17 01:42:46.656 | INFO     | __main__:_log_shutdown_step:514 - [Shutdown] insight 退出完成，returncode=0
+2026-03-17 01:42:46.656 | INFO     | __main__:_log_shutdown_step:514 - [Shutdown] 正在停止 media (pid=2524720)
+2026-03-17 01:42:46.769 | INFO     | __main__:_log_shutdown_step:514 - [Shutdown] media 退出完成，returncode=0
+2026-03-17 01:42:46.769 | INFO     | __main__:_log_shutdown_step:514 - [Shutdown] 正在停止 query (pid=2524651)
+2026-03-17 01:42:46.883 | INFO     | __main__:_log_shutdown_step:514 - [Shutdown] query 退出完成，returncode=0
+2026-03-17 01:42:46.883 | INFO     | __main__:stop_forum_engine:381 - ForumEngine: 停止论坛...
+2026-03-17 01:42:47.523 | INFO     | ForumEngine.monitor:monitor_logs:702 - ForumEngine: 停止论坛日志文件
+2026-03-17 01:42:47.523 | INFO     | ForumEngine.monitor:stop_monitoring:740 - ForumEngine: 论坛已停止
+2026-03-17 01:42:47.524 | INFO     | __main__:stop_forum_engine:383 - ForumEngine: 论坛已停止
+2026-03-17 01:42:47.524 | INFO     | __main__:_log_shutdown_step:514 - [Shutdown] 子进程清理完成
+2026-03-17 01:42:47.524 | INFO     | __main__:stop_forum_engine:381 - ForumEngine: 停止论坛...
+2026-03-17 01:42:47.524 | INFO     | ForumEngine.monitor:stop_monitoring:727 - ForumEngine: 论坛未运行
+2026-03-17 01:42:47.524 | INFO     | __main__:stop_forum_engine:383 - ForumEngine: 论坛已停止
+2026-03-17 01:43:37.785 | INFO     | ForumEngine.monitor:monitor_logs:586 - ForumEngine: 论坛创建中...
+2026-03-17 01:43:37.785 | INFO     | ForumEngine.monitor:start_monitoring:716 - ForumEngine: 论坛已启动
+2026-03-17 01:43:37.787 | DEBUG    | __main__:_log_healthcheck_failure:762 - 正在启动query，请等待
+2026-03-17 01:43:38.792 | DEBUG    | __main__:_log_healthcheck_failure:762 - 正在启动media，请等待

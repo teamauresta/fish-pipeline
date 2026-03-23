@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     mirofish_url: str = "http://localhost:8041"
     mirofish_frontend_port: int = 30845
     orchestrator_port: int = 8042
-    outputs_dir: str = "/app/outputs"
+    outputs_dir: str = os.environ.get("OUTPUTS_DIR", "../outputs")
 
     # LLM — injected from K8s secret
     litellm_api_key: str = ""
@@ -108,22 +108,22 @@ BETTAFISH_CONFIG = {
     # All agents → LiteLLM
     "INSIGHT_ENGINE_API_KEY":       lambda s: s.litellm_api_key,
     "INSIGHT_ENGINE_BASE_URL":      lambda s: s.litellm_base_url,
-    "INSIGHT_ENGINE_MODEL_NAME":    lambda s: "qwen3-32b",
+    "INSIGHT_ENGINE_MODEL_NAME":    lambda s: "qwen3.5-35b",
     "MEDIA_ENGINE_API_KEY":         lambda s: s.litellm_api_key,
     "MEDIA_ENGINE_BASE_URL":        lambda s: s.litellm_base_url,
-    "MEDIA_ENGINE_MODEL_NAME":      lambda s: "qwen3-32b",  # VL model can't co-exist with QwQ+Qwen3 in 96GB VRAM
+    "MEDIA_ENGINE_MODEL_NAME":      lambda s: "qwen3.5-35b",  # VL model can't co-exist with QwQ+Qwen3 in 96GB VRAM
     "QUERY_ENGINE_API_KEY":         lambda s: s.litellm_api_key,
     "QUERY_ENGINE_BASE_URL":        lambda s: s.litellm_base_url,
-    "QUERY_ENGINE_MODEL_NAME":      lambda s: "qwen3-32b",
+    "QUERY_ENGINE_MODEL_NAME":      lambda s: "qwen3.5-35b",
     "REPORT_ENGINE_API_KEY":        lambda s: s.litellm_api_key,
     "REPORT_ENGINE_BASE_URL":       lambda s: s.litellm_base_url,
-    "REPORT_ENGINE_MODEL_NAME":     lambda s: "qwen3-32b",
+    "REPORT_ENGINE_MODEL_NAME":     lambda s: "qwen3.5-35b",
     "FORUM_HOST_API_KEY":           lambda s: s.litellm_api_key,
     "FORUM_HOST_BASE_URL":          lambda s: s.litellm_base_url,
-    "FORUM_HOST_MODEL_NAME":        lambda s: "qwen3-32b",
+    "FORUM_HOST_MODEL_NAME":        lambda s: "qwen3.5-35b",
     "KEYWORD_OPTIMIZER_API_KEY":    lambda s: s.litellm_api_key,
     "KEYWORD_OPTIMIZER_BASE_URL":   lambda s: s.litellm_base_url,
-    "KEYWORD_OPTIMIZER_MODEL_NAME": lambda s: "qwen3-32b",
+    "KEYWORD_OPTIMIZER_MODEL_NAME": lambda s: "qwen3.5-35b",
     "TAVILY_API_KEY":               lambda s: s.tavily_api_key,
     "SEARCH_TOOL_TYPE":             lambda s: "AnspireAPI",
 }

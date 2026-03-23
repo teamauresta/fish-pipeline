@@ -1,0 +1,30 @@
+{
+  "c43d17e7-dee8-4fa9-bfda-8ad2a203e35c": {
+    "id": "c43d17e7-dee8-4fa9-bfda-8ad2a203e35c",
+    "created_at": "2026-03-16T14:39:55.478591",
+    "type": "analyze",
+    "status": "failed",
+    "query": "AI-guided personalised cancer vaccines for companion animals using AlphaFold protein structure prediction and mRNA technology \u2014 market viability, competitive landscape, regulatory pathway in Australia, and commercial potential as a veterinary precision oncology service platform. Consider: Paul Conyngham Rosie story (March 2026), UNSW RNA Institute, Southern RNA Brisbane CDMO, FidoCure/One Health Company, PetDx OncoK9, veterinary oncology market growth, One Health research model, and the intersection of AI + genomics + mRNA technology democratising precision medicine.",
+    "engines": [
+      "query",
+      "media"
+    ],
+    "updated_at": "2026-03-16T14:39:57.498037",
+    "step": "searching",
+    "error": "headless search start failed: Expecting value: line 1 column 1 (char 0)"
+  },
+  "d8c9e77f-6aa7-4a6a-84e7-32377be154b4": {
+    "id": "d8c9e77f-6aa7-4a6a-84e7-32377be154b4",
+    "created_at": "2026-03-16T14:43:37.771645",
+    "type": "analyze",
+    "status": "failed",
+    "query": "AI-guided personalised cancer vaccines for companion animals using AlphaFold protein structure prediction and mRNA technology \u2014 market viability, competitive landscape, regulatory pathway in Australia, and commercial potential as a veterinary precision oncology service platform",
+    "engines": [
+      "query",
+      "media"
+    ],
+    "updated_at": "2026-03-16T14:43:39.795882",
+    "step": "searching",
+    "error": "headless search start failed: Expecting value: line 1 column 1 (char 0)"
+  }
+}
